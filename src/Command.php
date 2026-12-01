@@ -89,7 +89,7 @@ final class Command {
 			WP_CLI::error( $exception->getMessage() );
 		}
 
-		// Inside a WordPress install older than 6.2, WP-CLI uses that install's Requests 1.x.
+		// Inside a WordPress install older than 6.2, WP-CLI 2.x uses that install's Requests 1.x.
 		if ( $response instanceof \WpOrg\Requests\Response || $response instanceof \Requests_Response ) {
 			WP_CLI::line( 'Status: ' . $response->status_code );
 

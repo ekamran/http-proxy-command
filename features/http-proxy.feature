@@ -565,7 +565,7 @@ Feature: HTTP proxy configuration
       Body: proxy reached http://example.com/proxy-check
       """
 
-  Scenario: Check a URL through a configured proxy with Requests 1.x from WordPress 6.1
+  Scenario: Check a URL through a configured proxy from a WordPress 6.1 directory
     Given an empty directory
     # Download before the proxy is configured, so the download does not go through the test proxy.
     # The WP-CLI 2.12.0 phar cleans its cache on exit in about 1 run in 51. Its bundled
@@ -591,10 +591,12 @@ Feature: HTTP proxy configuration
         port: 18901
       """
 
-    When I run `wp eval --skip-wordpress 'echo WP_CLI\RequestsLibrary::get_version();'`
+    # WP-CLI 2.x uses this directory's Requests 1.x for commands that run before WordPress loads.
+    # From WP-CLI 3.0, those commands use the bundled Requests 2.x (wp-cli/wp-cli#6454).
+    When I run `wp eval --skip-wordpress 'echo WP_CLI\RequestsLibrary::get_version() === ( version_compare( WP_CLI_VERSION, "3.0.0-alpha", ">=" ) ? "v2" : "v1" ) ? "expected" : "unexpected";'`
     Then STDOUT should be:
       """
-      v1
+      expected
       """
 
     # Requests 1.x in WordPress 6.1 prints deprecation notices on PHP 8.1 and later.
