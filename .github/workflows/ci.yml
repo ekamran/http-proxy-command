@@ -196,8 +196,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/wp-cli"
           cd "$RUNNER_TEMP/wp-cli"
-          curl -fsSL -o "wp-cli-$WP_CLI_VERSION.phar" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
-          curl -fsSL -o "wp-cli-$WP_CLI_VERSION.phar.sha512" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar.sha512"
+          # GitHub's release downloads sometimes answer HTTP 618; retry those as well.
+          curl -fsSL --retry 3 --retry-all-errors -o "wp-cli-$WP_CLI_VERSION.phar" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar"
+          curl -fsSL --retry 3 --retry-all-errors -o "wp-cli-$WP_CLI_VERSION.phar.sha512" "https://github.com/wp-cli/wp-cli/releases/download/v$WP_CLI_VERSION/wp-cli-$WP_CLI_VERSION.phar.sha512"
           echo "$(cat "wp-cli-$WP_CLI_VERSION.phar.sha512")  wp-cli-$WP_CLI_VERSION.phar" | sha512sum -c -
           mv "wp-cli-$WP_CLI_VERSION.phar" wp
           chmod +x wp
