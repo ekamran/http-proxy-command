@@ -18,9 +18,9 @@ The package is on [Packagist](https://packagist.org/packages/ekamran/wp-cli-http
 
 With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", GitHub's API limit may have been reached. An install can also fail with "Could not authenticate against github.com" when the limit runs out during the install. Wait for it to reset, or install a specific release from the [Releases](https://github.com/ekamran/wp-cli-http-proxy-command/releases) page, which skips the stable version lookup:
 
-    wp package install ekamran/wp-cli-http-proxy-command:v0.1.3
+    wp package install ekamran/wp-cli-http-proxy-command:v0.1.4
 
-Replace `v0.1.3` with the latest stable version shown on the Releases page. With no API quota left, a fresh install worked in testing only when the machine had SSH access to GitHub.
+Replace `v0.1.4` with the latest stable version shown on the Releases page. With no API quota left, a fresh install worked in testing only when the machine had SSH access to GitHub.
 
 ### Behind a proxy
 
