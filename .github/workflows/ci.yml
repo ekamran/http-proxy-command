@@ -97,9 +97,13 @@ jobs:
         # WordPress fails in test setup.
         #
         # WP-CLI 2.12.0 on PHP 8.5 is not tested: the phar prints PHP 8.5 deprecation notices
-        # from libraries bundled in WP-CLI itself, and WP-CLI recommends its nightly build on
-        # PHP 8.5 (https://github.com/wp-cli/wp-cli/issues/6271). PHP 8.5 is tested with
-        # WP-CLI nightly instead.
+        # from libraries bundled in WP-CLI itself (https://github.com/wp-cli/wp-cli/issues/6271).
+        # PHP 8.5 is tested with WP-CLI 3.0.0 and the development line instead.
+        #
+        # WP-CLI 3.0.0 is tested as the released phar on PHP 7.2, 8.4 and 8.5. 3.x-dev is
+        # WP-CLI's development line through Composer, the same code its nightly phar is built
+        # from. Composer only accepts it by its branch alias, which WP-CLI moves at a major
+        # release (3.0.x-dev became 3.x-dev after 3.0.0).
         #
         # PHP 7.2 and 7.3 run WordPress 6.9, the last release that supports them. WordPress
         # trunk shows changes to the core HTTP API before they are released. The MySQL job
@@ -136,9 +140,18 @@ jobs:
           - php: '8.4'
             wordpress: trunk
             wp_cli: '2.12.0'
+          - php: '7.2'
+            wordpress: '6.9'
+            wp_cli: '3.0.0'
+          - php: '8.4'
+            wordpress: latest
+            wp_cli: '3.0.0'
           - php: '8.5'
             wordpress: latest
-            wp_cli: '3.0.x-dev'
+            wp_cli: '3.0.0'
+          - php: '8.5'
+            wordpress: latest
+            wp_cli: '3.x-dev'
 
     steps:
       - name: Check out source code
@@ -174,10 +187,10 @@ jobs:
       # The test framework comes from WP-CLI's development line in every job; the phar jobs
       # run it against the released phar through WP_CLI_BIN_DIR.
       - name: Install dependencies
-        run: composer update --with "wp-cli/wp-cli:3.0.x-dev" --no-interaction --prefer-dist
+        run: composer update --with "wp-cli/wp-cli:3.x-dev" --no-interaction --prefer-dist
 
       - name: Download and verify the WP-CLI phar
-        if: ${{ matrix.wp_cli != '3.0.x-dev' }}
+        if: ${{ matrix.wp_cli != '3.x-dev' }}
         env:
           WP_CLI_VERSION: ${{ matrix.wp_cli }}
         run: |
@@ -210,11 +223,13 @@ jobs:
             esac
           fi
 
-      # Installs the package the way users do, so the phar's own Composer checks the package's
-      # php and wp-cli/wp-cli requirements against this PHP and WP-CLI. A zip has no git data,
-      # so Composer does not try to guess a version from the pull request checkout.
+      # Installs the package the way users do, so the phar's Composer checks the package's php
+      # and wp-cli/wp-cli requirements against this PHP and WP-CLI. The 2.12.0 phar bundles
+      # Composer; the 3.0.0 phar downloads it from getcomposer.org and runs it as a separate
+      # process. A zip has no git data, so Composer does not try to guess a version from the
+      # pull request checkout.
       - name: Install the package with the WP-CLI phar
-        if: ${{ matrix.wp_cli != '3.0.x-dev' }}
+        if: ${{ matrix.wp_cli != '3.x-dev' }}
         env:
           WP_CLI_PACKAGES_DIR: ${{ runner.temp }}/wp-cli-packages
           # setup-php saves the job's GitHub token in ~/.composer/auth.json. The Composer bundled

@@ -14,7 +14,7 @@ Or install the development version from the `main` branch:
 
     wp package install ekamran/wp-cli-http-proxy-command:dev-main
 
-The package is on [Packagist](https://packagist.org/packages/ekamran/wp-cli-http-proxy-command). WP-CLI nightly installs it from there, without GitHub API requests. WP-CLI 2.12 looks up Packagist at an address Packagist no longer serves, so it installs the package from GitHub, through GitHub's API. Without a GitHub token, that API allows 60 requests an hour per IP address, and one install used about 20 in testing.
+The package is on [Packagist](https://packagist.org/packages/ekamran/wp-cli-http-proxy-command). WP-CLI 3.0 installs it from there, without GitHub API requests. WP-CLI 2.12 looks up Packagist at an address Packagist no longer serves, so it installs the package from GitHub, through GitHub's API. Without a GitHub token, that API allows 60 requests an hour per IP address, and one install used about 20 in testing.
 
 With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", GitHub's API limit may have been reached. An install can also fail with "Could not authenticate against github.com" when the limit runs out during the install. Wait for it to reset, or install a specific release from the [Releases](https://github.com/ekamran/wp-cli-http-proxy-command/releases) page, which skips the stable version lookup:
 
@@ -49,7 +49,7 @@ With WP-CLI 2.12, `wp package update` keeps the release that `:@stable` installe
 
     wp package install ekamran/wp-cli-http-proxy-command:@stable
 
-WP-CLI nightly records `@stable` for that install, so there `wp package update` moves to the newest release. An install of a specific version, such as `:v0.1.1`, stays on that version with either.
+WP-CLI 3.0 records `@stable` for that install, so there `wp package update` moves to the newest release. An install of a specific version, such as `:v0.1.1`, stays on that version with either.
 
 ## Uninstalling
 
@@ -64,16 +64,16 @@ Requires PHP 7.2.24 or later, and WP-CLI 2.12 or a later 2.x release, or WP-CLI 
 Tested with:
 
 - WP-CLI 2.12.0 on PHP 7.2 to 8.4 with SQLite, and on PHP 8.3 with MySQL 8.4.
-- WP-CLI nightly (3.0.0-alpha) on PHP 8.5.
+- WP-CLI 3.0.0 on PHP 7.2, 8.4 and 8.5, and WP-CLI's development line on PHP 8.5.
 - WordPress 6.9 on PHP 7.2 and 7.3, the latest WordPress release on newer PHP versions, and WordPress trunk on PHP 8.4.
 - Linux and macOS, and PHP without the cURL extension (see [Limitations](#limitations)). Not tested on Windows.
-- End to end on the official `wordpress:cli-php8.4` image, with WP-CLI 2.12.0 and nightly, where a Squid 6.13 proxy was the only way out of the network: `wp package install`, `update` and `uninstall`; `wp core download`, `install`, `check-update`, `update` and `verify-checksums`; `wp plugin install`, `update` and `verify-checksums`; `wp theme install`; `wp language core install`; and `wp cli check-update`. With no proxy login, a Basic login, and `env: true`. The `wp core`, `wp plugin`, `wp theme`, `wp language` and `wp cli` steps also passed with a Digest login, and with an NTLM login on a Debian-based `php:8.4-cli` image with the package loaded through `require:`.
+- End to end on the official `wordpress:cli-php8.4` image, with WP-CLI 2.12.0 and 3.0.0, where a Squid 6.13 proxy was the only way out of the network: `wp package install`, `update` and `uninstall`; `wp core download`, `install`, `check-update`, `update` and `verify-checksums`; `wp plugin install`, `update` and `verify-checksums`; `wp theme install`; `wp language core install`; and `wp cli check-update`. With no proxy login, a Basic login, and `env: true`. The `wp core`, `wp plugin`, `wp theme`, `wp language` and `wp cli` steps also passed with a Digest login, and with an NTLM login on a Debian-based `php:8.4-cli` image with the package loaded through `require:`.
 
 Known upstream limitations:
 
-- On PHP 8.5, WP-CLI 2.12 prints PHP deprecation notices from libraries bundled in WP-CLI itself ([wp-cli/wp-cli#6271](https://github.com/wp-cli/wp-cli/issues/6271)). WP-CLI recommends its nightly build on PHP 8.5 until a stable release with the fixes is out.
-- On PHP 8.4, when PHP reports deprecation notices, WP-CLI 2.12's `wp package install` and `wp package list` print them from libraries bundled in WP-CLI, such as Composer. The package still installs, and this package's own commands printed none in testing.
-- On the official `wordpress:cli` image, WP-CLI 2.12.0's `wp core download` ran out of memory at PHP's default 128M while extracting WordPress. It worked with `php -d memory_limit=512M`. WP-CLI nightly did not run out.
+- On PHP 8.5, WP-CLI 2.12 prints PHP deprecation notices from libraries bundled in WP-CLI itself ([wp-cli/wp-cli#6271](https://github.com/wp-cli/wp-cli/issues/6271)). WP-CLI 3.0 printed none in testing, so use WP-CLI 3.0 on PHP 8.5.
+- On PHP 8.4, when PHP reports deprecation notices, WP-CLI 2.12's `wp package install` and `wp package list` print them from libraries bundled in WP-CLI, such as Composer. The package still installs, and this package's own commands printed none in testing. WP-CLI 3.0 printed none.
+- On the official `wordpress:cli` image, WP-CLI 2.12.0's `wp core download` ran out of memory at PHP's default 128M while extracting WordPress. It worked with `php -d memory_limit=512M`. WP-CLI 3.0.0 did not run out.
 
 ## Configuration
 
