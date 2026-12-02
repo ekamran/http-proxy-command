@@ -98,9 +98,9 @@ jobs:
         #
         # WP-CLI 2.12.0 on PHP 8.5 is not tested: the phar prints PHP 8.5 deprecation notices
         # from libraries bundled in WP-CLI itself (https://github.com/wp-cli/wp-cli/issues/6271).
-        # PHP 8.5 is tested with WP-CLI 3.0.0 and the development line instead.
+        # PHP 8.5 is tested with WP-CLI 3.0.1 and the development line instead.
         #
-        # WP-CLI 3.0.0 is tested as the released phar on PHP 7.2, 8.4 and 8.5. 3.x-dev is
+        # WP-CLI 3.0.1 is tested as the released phar on PHP 7.2, 8.4 and 8.5. 3.x-dev is
         # WP-CLI's development line through Composer, the same code its nightly phar is built
         # from. Composer only accepts it by its branch alias, which WP-CLI moves at a major
         # release (3.0.x-dev became 3.x-dev after 3.0.0).
@@ -142,13 +142,13 @@ jobs:
             wp_cli: '2.12.0'
           - php: '7.2'
             wordpress: '6.9'
-            wp_cli: '3.0.0'
+            wp_cli: '3.0.1'
           - php: '8.4'
             wordpress: latest
-            wp_cli: '3.0.0'
+            wp_cli: '3.0.1'
           - php: '8.5'
             wordpress: latest
-            wp_cli: '3.0.0'
+            wp_cli: '3.0.1'
           - php: '8.5'
             wordpress: latest
             wp_cli: '3.x-dev'
@@ -227,7 +227,7 @@ jobs:
 
       # Installs the package the way users do, so the phar's Composer checks the package's php
       # and wp-cli/wp-cli requirements against this PHP and WP-CLI. The 2.12.0 phar bundles
-      # Composer; the 3.0.0 phar downloads it from getcomposer.org and runs it as a separate
+      # Composer; the 3.0.1 phar downloads it from getcomposer.org and runs it as a separate
       # process. A zip has no git data, so Composer does not try to guess a version from the
       # pull request checkout.
       - name: Install the package with the WP-CLI phar
