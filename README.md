@@ -243,7 +243,7 @@ WP-CLI 3.0 records `@stable` for that install, so there `wp package update` move
 
 ### Moving from the old package name
 
-Up to v0.1.4, the package was named `ekamran/wp-cli-http-proxy-command`. That name is marked abandoned on Packagist: an install under it keeps working, and WP-CLI 3.0 shows a warning that points to the new name. To move to the new name, uninstall the old one and install the new one. Your `http-proxy` configuration block stays as it is:
+Up to v0.1.4, the package was named `ekamran/wp-cli-http-proxy-command`. That name is no longer on Packagist. An install under it keeps working, but `wp package update` fails for it. To move to the new name, uninstall the old one and install the new one. Your `http-proxy` configuration block stays as it is:
 
     wp package uninstall ekamran/wp-cli-http-proxy-command
     wp package install ekamran/http-proxy-command:@stable
