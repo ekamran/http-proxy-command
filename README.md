@@ -1,8 +1,31 @@
 # WP-CLI HTTP Proxy Command
 
-Configure an opt-in HTTP proxy for WordPress core requests and WP-CLI requests made through its HTTP helper.
+[![Packagist version](https://img.shields.io/packagist/v/ekamran/http-proxy-command)](https://packagist.org/packages/ekamran/http-proxy-command) [![CI](https://github.com/ekamran/http-proxy-command/actions/workflows/ci.yml/badge.svg)](https://github.com/ekamran/http-proxy-command/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/packagist/l/ekamran/http-proxy-command)](LICENSE)
+
+Use WP-CLI on servers that reach the internet only through an HTTP proxy.
+
+Set the proxy once in `wp-cli.yml`. WordPress core requests, such as updates and plugin, theme and translation downloads, then go through it, and so do WP-CLI's own requests made through its HTTP helper, such as `wp core verify-checksums`. Until you add an `http-proxy` block, it does not change how WordPress or WP-CLI route requests.
+
+The WP-CLI handbook recommends this package in its [HTTP proxy guide](https://make.wordpress.org/cli/handbook/guides/http-proxy/).
 
 Built by [ShifteQ](https://shifteq.com).
+
+## Quick start
+
+1. Install the package:
+
+       wp package install ekamran/http-proxy-command:@stable
+
+   If the machine can only reach the internet through the proxy, see [Behind a proxy](#behind-a-proxy).
+
+2. Add your proxy to `wp-cli.yml`:
+
+       http-proxy:
+         url: http://proxy.example.com:8080
+
+3. Check that requests go through it:
+
+       wp http-proxy check http://example.com
 
 ## Installation
 
@@ -14,6 +37,9 @@ Or install the development version from the `main` branch:
 
     wp package install ekamran/http-proxy-command:dev-main
 
+<details>
+<summary>Installing with WP-CLI 2.12</summary>
+
 The package is on [Packagist](https://packagist.org/packages/ekamran/http-proxy-command). WP-CLI 3.0 installs it from there, without GitHub API requests. WP-CLI 2.12 looks up Packagist at an address Packagist no longer serves, so it installs the package from GitHub, through GitHub's API. Without a GitHub token, that API allows 60 requests an hour per IP address, and one install used about 20 in testing.
 
 With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", GitHub's API limit may have been reached. An install can also fail with "Could not authenticate against github.com" when the limit runs out during the install. Wait for it to reset, or install a specific release from the [Releases](https://github.com/ekamran/http-proxy-command/releases) page, which skips the stable version lookup:
@@ -21,6 +47,8 @@ With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", Git
     wp package install ekamran/http-proxy-command:v0.1.5
 
 Replace `v0.1.5` with the latest stable version shown on the Releases page. With no API quota left, a fresh install worked in testing only when the machine had SSH access to GitHub.
+
+</details>
 
 ### Behind a proxy
 
@@ -40,47 +68,6 @@ If `wp package install` cannot reach GitHub or Packagist, for example behind a p
       - /path/to/http-proxy-command/http-proxy-command.php
 
 A file loaded with `require:` still loads when you pass `--skip-packages`.
-
-## Updating
-
-Read the upgrade notes of a new release on the [Releases](https://github.com/ekamran/http-proxy-command/releases) page first.
-
-With WP-CLI 2.12, `wp package update` keeps the release that `:@stable` installed. To move to a newer release, run the install command again:
-
-    wp package install ekamran/http-proxy-command:@stable
-
-WP-CLI 3.0 records `@stable` for that install, so there `wp package update` moves to the newest release. An install of a specific version, such as `:v0.1.1`, stays on that version with either.
-
-### Moving from the old package name
-
-Up to v0.1.4, the package was named `ekamran/wp-cli-http-proxy-command`. That name is marked abandoned on Packagist: an install under it keeps working, and WP-CLI 3.0 shows a warning that points to the new name. To move to the new name, uninstall the old one and install the new one. Your `http-proxy` configuration block stays as it is:
-
-    wp package uninstall ekamran/wp-cli-http-proxy-command
-    wp package install ekamran/http-proxy-command:@stable
-
-## Uninstalling
-
-    wp package uninstall ekamran/http-proxy-command
-
-Then remove the `http-proxy` block from your configuration. Once the package is gone, WP-CLI ignores the block without a warning.
-
-## Compatibility
-
-Requires PHP 7.2.24 or later, and WP-CLI 2.12 or a later 2.x release, or WP-CLI 3.x.
-
-Tested with:
-
-- WP-CLI 2.12.0 on PHP 7.2 to 8.4 with SQLite, and on PHP 8.3 with MySQL 8.4.
-- WP-CLI 3.0.0 and 3.0.1 on PHP 7.2, 8.4 and 8.5, and WP-CLI's development line on PHP 8.5.
-- WordPress 6.9 on PHP 7.2 and 7.3, the latest WordPress release on newer PHP versions, and WordPress trunk on PHP 8.4.
-- Linux and macOS, and PHP without the cURL extension (see [Limitations](#limitations)). Not tested on Windows.
-- End to end on the official `wordpress:cli-php8.4` image, with WP-CLI 2.12.0 and 3.0.0, where a Squid 6.13 proxy was the only way out of the network: `wp package install`, `update` and `uninstall`; `wp core download`, `install`, `check-update`, `update` and `verify-checksums`; `wp plugin install`, `update` and `verify-checksums`; `wp theme install`; `wp language core install`; and `wp cli check-update`. With no proxy login, a Basic login, and `env: true`. The `wp core`, `wp plugin`, `wp theme`, `wp language` and `wp cli` steps also passed with a Digest login, and with an NTLM login on a Debian-based `php:8.4-cli` image with the package loaded through `require:`.
-
-Known upstream limitations:
-
-- On PHP 8.5, WP-CLI 2.12 prints PHP deprecation notices from libraries bundled in WP-CLI itself ([wp-cli/wp-cli#6271](https://github.com/wp-cli/wp-cli/issues/6271)). WP-CLI 3.0 printed none in testing, so use WP-CLI 3.0 on PHP 8.5.
-- On PHP 8.4, when PHP reports deprecation notices, WP-CLI 2.12's `wp package install` and `wp package list` print them from libraries bundled in WP-CLI, such as Composer. The package still installs, and this package's own commands printed none in testing. WP-CLI 3.0 printed none.
-- On the official `wordpress:cli` image, WP-CLI 2.12.0's `wp core download` ran out of memory at PHP's default 128M while extracting WordPress. It worked with `php -d memory_limit=512M`. WP-CLI 3.0.0 did not run out.
 
 ## Configuration
 
@@ -154,7 +141,7 @@ It prints the proxy this package sets for the URL, then the response status and 
 
 When cURL sends the request, `check` also names any proxy environment variable that cURL reads for it, because that variable can change the route. See [Limitations](#limitations).
 
-## Behavior
+## How it works
 
 - Defines missing WordPress proxy constants after `wp-config.php` loads.
 - When `wp-config.php` already defines `WP_PROXY_HOST` and `WP_PROXY_PORT`, WordPress uses them, and so do WP-CLI requests made after WordPress loads. `wp http-proxy status` and `check` run before WordPress loads, so they do not see proxy constants from `wp-config.php`.
@@ -244,6 +231,63 @@ Start with `wp http-proxy status` and `wp http-proxy check <url>`.
 | `A valid URL was not provided.` | The machine cannot resolve the download host. See [Limitations](#limitations). |
 | `Error: Package installation failed.` behind a proxy | `wp package` commands do not use this package. See [Behind a proxy](#behind-a-proxy). |
 
+## Updating
+
+Read the upgrade notes of a new release on the [Releases](https://github.com/ekamran/http-proxy-command/releases) page first.
+
+With WP-CLI 2.12, `wp package update` keeps the release that `:@stable` installed. To move to a newer release, run the install command again:
+
+    wp package install ekamran/http-proxy-command:@stable
+
+WP-CLI 3.0 records `@stable` for that install, so there `wp package update` moves to the newest release. An install of a specific version, such as `:v0.1.1`, stays on that version with either.
+
+### Moving from the old package name
+
+Up to v0.1.4, the package was named `ekamran/wp-cli-http-proxy-command`. That name is marked abandoned on Packagist: an install under it keeps working, and WP-CLI 3.0 shows a warning that points to the new name. To move to the new name, uninstall the old one and install the new one. Your `http-proxy` configuration block stays as it is:
+
+    wp package uninstall ekamran/wp-cli-http-proxy-command
+    wp package install ekamran/http-proxy-command:@stable
+
+## Uninstalling
+
+    wp package uninstall ekamran/http-proxy-command
+
+Then remove the `http-proxy` block from your configuration. Once the package is gone, WP-CLI ignores the block without a warning.
+
+## Compatibility
+
+Requires PHP 7.2.24 or later, and WP-CLI 2.12 or a later 2.x release, or WP-CLI 3.x.
+
+<details>
+<summary>Tested with</summary>
+
+- WP-CLI 2.12.0 on PHP 7.2 to 8.4 with SQLite, and on PHP 8.3 with MySQL 8.4.
+- WP-CLI 3.0.0 and 3.0.1 on PHP 7.2, 8.4 and 8.5, and WP-CLI's development line on PHP 8.5.
+- WordPress 6.9 on PHP 7.2 and 7.3, the latest WordPress release on newer PHP versions, and WordPress trunk on PHP 8.4.
+- Linux and macOS, and PHP without the cURL extension (see [Limitations](#limitations)). Not tested on Windows.
+- End to end on the official `wordpress:cli-php8.4` image, with WP-CLI 2.12.0 and 3.0.0, where a Squid 6.13 proxy was the only way out of the network: `wp package install`, `update` and `uninstall`; `wp core download`, `install`, `check-update`, `update` and `verify-checksums`; `wp plugin install`, `update` and `verify-checksums`; `wp theme install`; `wp language core install`; and `wp cli check-update`. With no proxy login, a Basic login, and `env: true`. The `wp core`, `wp plugin`, `wp theme`, `wp language` and `wp cli` steps also passed with a Digest login, and with an NTLM login on a Debian-based `php:8.4-cli` image with the package loaded through `require:`.
+
+</details>
+
+<details>
+<summary>Known WP-CLI issues</summary>
+
+- On PHP 8.5, WP-CLI 2.12 prints PHP deprecation notices from libraries bundled in WP-CLI itself ([wp-cli/wp-cli#6271](https://github.com/wp-cli/wp-cli/issues/6271)). WP-CLI 3.0 printed none in testing, so use WP-CLI 3.0 on PHP 8.5.
+- On PHP 8.4, when PHP reports deprecation notices, WP-CLI 2.12's `wp package install` and `wp package list` print them from libraries bundled in WP-CLI, such as Composer. The package still installs, and this package's own commands printed none in testing. WP-CLI 3.0 printed none.
+- On the official `wordpress:cli` image, WP-CLI 2.12.0's `wp core download` ran out of memory at PHP's default 128M while extracting WordPress. It worked with `php -d memory_limit=512M`. WP-CLI 3.0.0 did not run out.
+
+</details>
+
+## Support
+
+If this package saves you time, you can support its upkeep:
+
+<a href="https://github.com/sponsors/ekamran"><img src="https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="28"></a> <a href="https://buymeacoffee.com/ekamran"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="28"></a>
+
+## Security
+
+Please report security problems privately, not in a public issue. See [SECURITY.md](SECURITY.md).
+
 ## Development
 
 Install dependencies:
@@ -255,3 +299,7 @@ Run the local checks:
     composer test
 
 The Behat suite covers opt-in config paths, environment handling, credentials, warnings for configuration that cannot be used, the route and reasons that `check` and `status` report, real local proxy and bypass requests through both WordPress and WP-CLI, Requests' socket transport, and clean failure behavior.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
