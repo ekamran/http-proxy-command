@@ -1,8 +1,8 @@
 {
-    "name": "ekamran/wp-cli-http-proxy-command",
+    "name": "ekamran/http-proxy-command",
     "type": "wp-cli-package",
     "description": "Configure an opt-in HTTP proxy for WordPress and WP-CLI HTTP helper requests.",
-    "homepage": "https://github.com/ekamran/wp-cli-http-proxy-command",
+    "homepage": "https://github.com/ekamran/http-proxy-command",
     "license": "MIT",
     "authors": [
         {

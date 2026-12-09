@@ -239,7 +239,7 @@ jobs:
           # message (GHSA-f9f8-rm49-7jv2), so this step installs anonymously from an empty home.
           COMPOSER_HOME: ${{ runner.temp }}/wp-cli-composer-home
         run: |
-          git archive --format=zip --prefix=wp-cli-http-proxy-command/ -o "$RUNNER_TEMP/package.zip" HEAD
+          git archive --format=zip --prefix=http-proxy-command/ -o "$RUNNER_TEMP/package.zip" HEAD
           "$WP_CLI_BIN_DIR/wp" package install "$RUNNER_TEMP/package.zip"
           "$WP_CLI_BIN_DIR/wp" package list --fields=name,version
           "$WP_CLI_BIN_DIR/wp" http-proxy status

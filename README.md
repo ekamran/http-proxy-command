@@ -8,25 +8,25 @@ Built by [ShifteQ](https://shifteq.com).
 
 Install the latest release:
 
-    wp package install ekamran/wp-cli-http-proxy-command:@stable
+    wp package install ekamran/http-proxy-command:@stable
 
 Or install the development version from the `main` branch:
 
-    wp package install ekamran/wp-cli-http-proxy-command:dev-main
+    wp package install ekamran/http-proxy-command:dev-main
 
-The package is on [Packagist](https://packagist.org/packages/ekamran/wp-cli-http-proxy-command). WP-CLI 3.0 installs it from there, without GitHub API requests. WP-CLI 2.12 looks up Packagist at an address Packagist no longer serves, so it installs the package from GitHub, through GitHub's API. Without a GitHub token, that API allows 60 requests an hour per IP address, and one install used about 20 in testing.
+The package is on [Packagist](https://packagist.org/packages/ekamran/http-proxy-command). WP-CLI 3.0 installs it from there, without GitHub API requests. WP-CLI 2.12 looks up Packagist at an address Packagist no longer serves, so it installs the package from GitHub, through GitHub's API. Without a GitHub token, that API allows 60 requests an hour per IP address, and one install used about 20 in testing.
 
-With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", GitHub's API limit may have been reached. An install can also fail with "Could not authenticate against github.com" when the limit runs out during the install. Wait for it to reset, or install a specific release from the [Releases](https://github.com/ekamran/wp-cli-http-proxy-command/releases) page, which skips the stable version lookup:
+With WP-CLI 2.12, if `:@stable` fails with "Could not guess stable version", GitHub's API limit may have been reached. An install can also fail with "Could not authenticate against github.com" when the limit runs out during the install. Wait for it to reset, or install a specific release from the [Releases](https://github.com/ekamran/http-proxy-command/releases) page, which skips the stable version lookup:
 
-    wp package install ekamran/wp-cli-http-proxy-command:v0.1.4
+    wp package install ekamran/http-proxy-command:v0.1.5
 
-Replace `v0.1.4` with the latest stable version shown on the Releases page. With no API quota left, a fresh install worked in testing only when the machine had SSH access to GitHub.
+Replace `v0.1.5` with the latest stable version shown on the Releases page. With no API quota left, a fresh install worked in testing only when the machine had SSH access to GitHub.
 
 ### Behind a proxy
 
 WP-CLI does not load installed packages for `wp package` commands, so this package's proxy does not apply to its own install. When the machine reaches the internet only through a proxy, set `https_proxy` for the install. For a proxy with a login, use `http://user:password@proxy.example.com:8080`:
 
-    https_proxy=http://proxy.example.com:8080 wp package install ekamran/wp-cli-http-proxy-command:@stable
+    https_proxy=http://proxy.example.com:8080 wp package install ekamran/http-proxy-command:@stable
 
 A password typed into a command is saved in your shell history. Where you can, set `https_proxy` from a file only you can read, or from your secret manager, before you run the command.
 
@@ -34,26 +34,33 @@ Set it the same way for `wp package update` and `wp package uninstall`.
 
 ### Without `wp package install`
 
-If `wp package install` cannot reach GitHub or Packagist, for example behind a proxy that accepts only NTLM logins, which Composer could not log in to in testing, load the package from a copy. Download the source ZIP of a release from the [Releases](https://github.com/ekamran/wp-cli-http-proxy-command/releases) page, unzip it, and require its main file in `wp-cli.yml` or `~/.wp-cli/config.yml`:
+If `wp package install` cannot reach GitHub or Packagist, for example behind a proxy that accepts only NTLM logins, which Composer could not log in to in testing, load the package from a copy. Download the source ZIP of a release from the [Releases](https://github.com/ekamran/http-proxy-command/releases) page, unzip it, and require its main file in `wp-cli.yml` or `~/.wp-cli/config.yml`:
 
     require:
-      - /path/to/wp-cli-http-proxy-command/http-proxy-command.php
+      - /path/to/http-proxy-command/http-proxy-command.php
 
 A file loaded with `require:` still loads when you pass `--skip-packages`.
 
 ## Updating
 
-Read the upgrade notes of a new release on the [Releases](https://github.com/ekamran/wp-cli-http-proxy-command/releases) page first.
+Read the upgrade notes of a new release on the [Releases](https://github.com/ekamran/http-proxy-command/releases) page first.
 
 With WP-CLI 2.12, `wp package update` keeps the release that `:@stable` installed. To move to a newer release, run the install command again:
 
-    wp package install ekamran/wp-cli-http-proxy-command:@stable
+    wp package install ekamran/http-proxy-command:@stable
 
 WP-CLI 3.0 records `@stable` for that install, so there `wp package update` moves to the newest release. An install of a specific version, such as `:v0.1.1`, stays on that version with either.
 
-## Uninstalling
+### Moving from the old package name
+
+Up to v0.1.4, the package was named `ekamran/wp-cli-http-proxy-command`. An install under that name keeps working, but gets no new releases. To move to the new name, uninstall the old one and install the new one. Your `http-proxy` configuration block stays as it is:
 
     wp package uninstall ekamran/wp-cli-http-proxy-command
+    wp package install ekamran/http-proxy-command:@stable
+
+## Uninstalling
+
+    wp package uninstall ekamran/http-proxy-command
 
 Then remove the `http-proxy` block from your configuration. Once the package is gone, WP-CLI ignores the block without a warning.
 
